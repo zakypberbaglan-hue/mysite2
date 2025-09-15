@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Журнал посещаемости 2025 | DARZK</title>
+  <script src="script.js"></script> 
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Журнал посещаемости <span>2025</span></h1>
+        <p>Innovative Technical College</p>
+      </div>
+      <button class="settings-btn" onclick="openSettings()">⚙️</button>
+    </header>
+    
+    <div class="controls">
+      <!-- Первая строка: Группа -->
+      <div class="control-row">
+        <div class="control-group">
+          <label for="groupName">Название группы</label>
+          <input type="text" id="groupName" placeholder="Введите название группы">
+        </div>
+        <button onclick="addGroup()" class="add-group-btn">➕ Добавить группу</button>
+        
+        <div class="control-group">
+          <label for="groupSelect">Выберите группу</label>
+          <select id="groupSelect" onchange="renderJournal()"></select>
+        </div>
+      </div>
+      
+      <!-- Вторая строка: Студент -->
+      <div class="control-row">
+        <div class="control-group">
+          <label for="studentName">Имя студента</label>
+          <input type="text" id="studentName" placeholder="Введите имя студента" onkeyup="if(event.key==='Enter')addStudent()">
+        </div>
+        <button onclick="addStudent()" class="secondary">➕ Добавить студента</button>
+        <button onclick="deleteStudent()" class="delete-btn">🗑️ Удалить студента</button>
+        
+        <div class="control-group">
+          <label for="searchStudent">Поиск студента</label>
+          <input type="text" id="searchStudent" placeholder="Поиск по имени" onkeyup="searchStudents()">
+        </div>
+        <button onclick="clearSearch()" class="secondary">❌ Очистить поиск</button>
+      </div>
+      
+      <!-- Третья строка: Дополнительные функции -->
+      <div class="control-row">
+        <button onclick="toggleMonitorMode()" id="monitorModeBtn" class="monitor-btn">⭐ Режим назначения старост</button>
+        <button onclick="exportCSV()" class="export-btn">📥 Экспорт в CSV</button>
+      </div>
+    </div>
+    
+    <div class="month-tabs" id="monthTabs"></div>
+    
+    <div class="journal-container" id="journalContainer">
+      <p style="text-align: center; padding: 40px; color: #888;">Выберите группу для отображения журнала</p>
+    </div>
+    
+    <div class="stats">
+      <h3>Статистика посещаемости</h3>
+      <div id="statsContent">
+        <p style="text-align: center; color: #888;">Данные появятся после выбора группы</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Модальное окно настроек -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Настройки приложения</h2>
+        <button class="close-modal" onclick="closeModal('settingsModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-options">
+          <div class="settings-group">
+            <h3>Внешний вид</h3>
+            <div class="settings-option">
+              <label for="themeSelect">Цветовая тема:</label>
+              <select id="themeSelect">
+                <option value="default">Стандартная</option>
+                <option value="dark">Тёмная</option>
+                <option value="light">Светлая</option>
+              </select>
+            </div>
+            <div class="settings-option">
+              <label for="languageSelect">Язык интерфейса:</label>
+              <select id="languageSelect">
+                <option value="ru">Русский</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="settings-group">
+            <h3>Поведение приложения</h3>
+            <div class="settings-option">
+              <label for="autoSave">Автосохранение:</label>
+              <select id="autoSave">
+                <option value="true">Включено</option>
+                <option value="false">Выключено</option>
+              </select>
+            </div>
+            <div class="settings-option">
+              <label for="notifications">Уведомления:</label>
+              <select id="notifications">
+                <option value="true">Включены</option>
+                <option value="false">Выключены</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="settings-group">
+            <h3>Управление данными</h3>
+            <div class="settings-option">
+              <button onclick="exportAllData()" class="secondary">Экспорт всех данных</button>
+            </div>
+            <div class="settings-option">
+              <button onclick="importData()" class="secondary">Импорт данных</button>
+            </div>
+            <div class="settings-option">
+              <button onclick="clearAllData()" class="delete-btn">Очистить все данные</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="saveSettings()" class="secondary">Сохранить настройки</button>
+        <button onclick="closeModal('settingsModal')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Модальное окно данных студента -->
+  <div class="modal-overlay" id="studentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Данные студента</h2>
+        <button class="close-modal" onclick="closeModal('studentModal')">×</button>
+      </div>
+      <div class="modal-body">
+        <div id="studentDetails">
+          <p style="text-align: center; color: #888;">Загрузка данных...</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button onclick="closeModal('studentModal')">Закрыть</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Скрытый input для импорта данных -->
+  <input type="file" id="importFile" accept=".json" style="display: none;">
+  
+  <div class="notification" id="notification"></div>
+
+
+</body>
+</html>
